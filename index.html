@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投資體感溫度計</title>
+<meta name="description" content="台股與全球總經的短、中、長期溫度計，每日三次更新。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1f22; --muted:#6a6f76; --line:#e3e1da;
+  --cold:#2f6fb0; --mild:#8a8f2a; --hot:#c4482b; --accent:#1d1f22;
+  --chip:#efede6; --pos:#b03a2e; --neg:#2d7a4f;   /* 台灣慣例：紅漲綠跌 */
+  --ma20:#d08a1e; --ma60:#6b5bb5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141517; --panel:#1c1e21; --ink:#ecebe7; --muted:#9a9fa6; --line:#2c2f33;
+    --cold:#6aa6e3; --mild:#c3c860; --hot:#ec7a5c; --accent:#ecebe7; --chip:#26292d;
+    --pos:#ec7a6c; --neg:#5fbf89; --ma20:#e8a948; --ma60:#a596ee;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141517; --panel:#1c1e21; --ink:#ecebe7; --muted:#9a9fa6; --line:#2c2f33;
+  --cold:#6aa6e3; --mild:#c3c860; --hot:#ec7a5c; --accent:#ecebe7; --chip:#26292d;
+  --pos:#ec7a6c; --neg:#5fbf89; --ma20:#e8a948; --ma60:#a596ee;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
+.num,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
+h1{font-size:28px;margin:0;letter-spacing:.04em}
+.stamp{color:var(--muted);font-size:13px}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:.05em}
+section{margin-bottom:32px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
+.thermo .label{font-size:13px;color:var(--muted)}
+.thermo .score{font-size:44px;font-weight:600;line-height:1.1}
+.thermo .band{display:inline-block;font-size:13px;padding:1px 10px;border-radius:99px;color:#fff;margin-left:8px;vertical-align:middle}
+.bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cold),var(--mild) 50%,var(--hot));position:relative;margin:12px 0 4px}
+.bar i{position:absolute;top:-4px;width:3px;height:16px;background:var(--ink);border-radius:2px}
+.delta{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:12px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.sbar{display:inline-block;width:56px;height:6px;background:var(--chip);border-radius:3px;vertical-align:middle;margin-right:6px;position:relative;overflow:hidden}
+.sbar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.small{font-size:12px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;font-size:12px;margin-right:4px}
+.news li{padding:8px 0;border-bottom:1px solid var(--line);list-style:none;display:grid;grid-template-columns:44px 1fr;gap:10px}
+.news ul{margin:0;padding:0}
+.tone{font-weight:600;text-align:center;border-radius:4px;font-size:13px;height:24px;line-height:24px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+svg text{fill:var(--muted);font:11px "IBM Plex Mono",monospace}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.cal li{list-style:none;display:grid;grid-template-columns:90px 56px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cal ul{margin:0;padding:0}
+.imp3{font-weight:700}
+.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
+.prog b{display:block;height:100%;background:var(--ink)}
+@media (max-width:760px){#factors th:nth-child(5),#factors td:nth-child(5){display:none}}
+footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
+#err{display:none;color:var(--hot)}
+.themebtn{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>投資體感溫度計</h1>
+    <div class="stamp"><span id="stamp">載入中…</span> <button class="themebtn" id="theme" type="button">深/淺色</button></div>
+  </header>
+  <p id="err">資料載入失敗，請稍後重新整理。</p>
+
+  <section>
+    <div class="grid3" id="thermos"></div>
+  </section>
+
+  <section>
+    <h2>台股走勢與技術階段</h2>
+    <div class="grid2">
+      <div class="panel"><div id="chart"></div>
+        <div class="legend"><span style="--c:var(--ink)">加權指數</span><span style="--c:var(--ma20)">20日均線</span><span style="--c:var(--ma60)">60日均線</span></div>
+      </div>
+      <div class="panel"><dl class="kv" id="tech"></dl></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>各因子分數</h2>
+    <div class="panel">
+      <div class="tabs" id="ftabs" role="tablist"></div>
+      <div class="tablewrap"><table id="factors"></table></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>央行動向</h2>
+      <div class="panel tablewrap"><table id="banks"></table></div>
+    </div>
+    <div>
+      <h2>近期行事曆</h2>
+      <div class="panel cal"><ul id="cal"></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>新聞面</h2>
+    <div class="grid2">
+      <div class="panel news"><ul id="news"></ul></div>
+      <div>
+        <div class="panel" style="margin-bottom:12px"><table id="topics"></table></div>
+        <div class="panel"><div class="small" id="coverage"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>戴維斯雙擊／雙殺</h2>
+      <div class="panel tablewrap"><table id="davis"></table></div>
+    </div>
+    <div>
+      <h2>模型與研究進度</h2>
+      <div class="panel" id="progress"></div>
+    </div>
+  </section>
+
+  <footer>
+    分數由公式與新聞模型產生，每日 06:00、16:00、23:00 更新。資料來源見各列連結。本頁僅供研究與課程展示，不構成投資建議。
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v, d=1) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const band = s => s == null ? ["—","var(--muted)"] : s < 40 ? ["偏冷","var(--cold)"] : s < 60 ? ["溫和","var(--mild)"] : ["偏熱","var(--hot)"];
+const scoreColor = s => band(s)[1];
+const safeUrl = u => /^https?:\/\//.test(u || "") ? u : "";
+
+// 主題切換（記住偏好；儲存失敗也能正常顯示）
+(() => {
+  let t = null; try { t = localStorage.getItem("theme"); } catch(e) {}
+  if (t) document.documentElement.dataset.theme = t;
+  $("#theme").onclick = () => {
+    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch(e) {}
+    if (window.__taiex) drawChart(window.__taiex);
+  };
+})();
+
+async function load(name){
+  const r = await fetch(`data/${name}.json?v=${window.__v || ""}`, {cache:"no-cache"});
+  if (!r.ok) throw new Error(name);
+  return (await r.json()).rows;
+}
+
+function drawThermos(snaps, summary){
+  const last = snaps[snaps.length-1] || {};
+  const prev = snaps.length > 1 ? snaps[snaps.length-2] : null;
+  const defs = [["short","短期","1–2 週"],["mid","中期","1–6 個月"],["long","長期","半年–1 年"]];
+  $("#thermos").innerHTML = defs.map(([id,name,h]) => {
+    const s = last[`thermo_${id}`];
+    const p = prev ? prev[`thermo_${id}`] : null;
+    const [b,c] = band(s);
+    const cal = summary.find(x => x.thermo_id === id);
+    const d = s != null && p != null ? s - p : null;
+    return `<div class="panel thermo">
+      <div class="label">${name}溫度計 · ${h}</div>
+      <div><span class="score num">${fmt(s)}</span><span class="band" style="background:${c}">${b}</span></div>
+      <div class="bar"><i style="left:calc(${Math.max(0,Math.min(100,s ?? 50))}% - 1px)"></i></div>
+      <div class="delta">${d == null ? "" : `較上一場 <span class="num">${d>=0?"+":""}${fmt(d)}</span> · `}校準：${esc(cal ? cal.status : "—")}</div>
+    </div>`;
+  }).join("");
+}
+
+function drawChart(rows){
+  window.__taiex = rows;
+  const W = 520, H = 240, P = {l:46,r:8,t:10,b:22};
+  const vals = rows.flatMap(r => [r.close, r.ma20, r.ma60]).filter(v => v != null);
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi-lo)*0.06;
+  const y0 = lo-pad, y1 = hi+pad;
+  const x = i => P.l + i*(W-P.l-P.r)/(rows.length-1);
+  const y = v => P.t + (y1-v)*(H-P.t-P.b)/(y1-y0);
+  const path = k => { let d="", on=false; rows.forEach((r,i)=>{ if(r[k]==null){on=false;return;} d += (on?"L":"M")+x(i).toFixed(1)+","+y(r[k]).toFixed(1); on=true;}); return d; };
+  const ticks = 4, grid = [];
+  for (let i=0;i<=ticks;i++){ const v = y0+(y1-y0)*i/ticks; grid.push(`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v/100)*100}</text>`); }
+  const months = []; let lastM = "";
+  rows.forEach((r,i)=>{ const m = r.date.slice(0,7); if(m!==lastM){ lastM=m; months.push(`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+m.slice(5)}月</text>`);} });
+  const L = rows[rows.length-1];
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="加權指數走勢">
+    ${grid.join("")}${months.join("")}
+    <path d="${path("ma60")}" fill="none" stroke="${css("--ma60")}" stroke-width="1.5"/>
+    <path d="${path("ma20")}" fill="none" stroke="${css("--ma20")}" stroke-width="1.5"/>
+    <path d="${path("close")}" fill="none" stroke="${css("--ink")}" stroke-width="2"/>
+    <circle cx="${x(rows.length-1)}" cy="${y(L.close)}" r="3.5" fill="${css("--ink")}"/>
+  </svg>`;
+}
+
+function drawTech(t){
+  const items = [
+    ["階段", `<b>${esc(t.stage)}</b>`],
+    ["收盤", `<span class="num">${fmt(t.close,2)}</span>（${esc(t.asof)}）`],
+    ["5／20／60／120 日線", `<span class="num">${[t.ma5,t.ma20,t.ma60,t.ma120].map(v=>fmt(v,0)).join(" / ")}</span>`],
+    ["月線方向", esc(t.ma20_slope)],
+    ["RSI(14)", `<span class="num">${fmt(t.rsi14)}</span>`],
+    ["波段高點", `<span class="num">${fmt(t.peak,0)}</span>（${esc(t.peak_date)}）`],
+    ["波段低點", `<span class="num">${fmt(t.trough,0)}</span>（${esc(t.trough_date)}）`],
+    ["距高點／自低點", `<span class="num">${fmt(t.drawdown_pct)}% / +${fmt(t.rebound_pct)}%</span>`],
+    ["估計本益比", `<span class="num">${fmt(t.pe_now)}</span> 倍`],
+  ];
+  $("#tech").innerHTML = items.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
+}
+
+function drawFactors(rows){
+  const hs = ["短期","中期","長期"];
+  let cur = "短期";
+  try { cur = localStorage.getItem("ftab") || cur; } catch(e) {}
+  const render = () => {
+    $("#ftabs").innerHTML = hs.map(h=>`<button role="tab" aria-selected="${h===cur}" data-h="${h}">${h}</button>`).join("");
+    $("#ftabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.h; try{localStorage.setItem("ftab",cur);}catch(e){} render(); });
+    const list = rows.filter(r => r.horizon === cur);
+    $("#factors").innerHTML = `<thead><tr><th>因子</th><th>讀數</th><th class="r">分數</th><th class="r">權重</th><th>規則</th></tr></thead><tbody>` +
+      list.map(r => {
+        const u = safeUrl(r.url);
+        return `<tr><td>${esc(r.factor)}<div class="small">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</div></td>
+        <td>${esc(r.value_text)}</td>
+        <td class="r num"><span class="sbar"><b style="width:${r.score ?? 0}%;background:${scoreColor(r.score)}"></b></span>${fmt(r.score)}</td>
+        <td class="r num">${Math.round(r.weight*100)}%</td>
+        <td class="small">${esc(r.rule)}</td></tr>`;
+      }).join("") + "</tbody>";
+  };
+  render();
+}
+
+function drawBanks(rows){
+  $("#banks").innerHTML = `<thead><tr><th>央行</th><th>利率</th><th>下次會議</th><th>市場預期</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${safeUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.bank)}</a>`:esc(r.bank)}<div class="small">${esc(r.stance)}</div></td>
+      <td class="num">${esc(r.rate)}</td><td>${esc(r.next_text || r.next)}</td><td>${esc(r.expect)}</td></tr>`).join("") + "</tbody>";
+}
+
+function drawCal(rows){
+  const today = new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+  const up = rows.filter(r => r.date >= today).slice(0, 14);
+  $("#cal").innerHTML = up.map(r => `<li class="${r.importance>=3?"imp3":""}">
+    <span class="num">${r.confirmed ? esc(r.date.slice(5).replace("-","/")) : "未定"}</span>
+    <span class="chip">${esc(r.region)}</span>
+    <span>${safeUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.event)}</a>`:esc(r.event)}</span></li>`).join("") || "<li>近期無排定事件</li>";
+}
+
+function drawNews(rows, topics, cov){
+  const list = [...rows].sort((a,b)=> b.date.localeCompare(a.date)).slice(0, 14);
+  $("#news").innerHTML = list.map(r => {
+    const t = r.llm ?? 0, c = t>0 ? "var(--pos)" : t<0 ? "var(--neg)" : "var(--muted)";
+    const u = safeUrl(r.url);
+    return `<li><div class="tone num" style="color:${c};background:var(--chip)">${t>0?"+":""}${t}</div>
+      <div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.headline)}</a>`:esc(r.headline)}
+      <div class="small">${esc(r.date)} · ${esc(r.source)} · ${esc(r.topics)}</div></div></li>`;
+  }).join("");
+  $("#topics").innerHTML = `<thead><tr><th>主題</th><th class="r">情緒分數</th><th class="r">則數</th></tr></thead><tbody>` +
+    topics.map(r => `<tr><td>${esc(r.topic)}</td><td class="r num"><span class="sbar"><b style="width:${r.score}%;background:${scoreColor(r.score)}"></b></span>${fmt(r.score)}</td><td class="r num">${r.count}</td></tr>`).join("") + "</tbody>";
+  const s = cov.find(r => r.kind === "summary");
+  if (s) $("#coverage").textContent = `近 7 日 ${s.window_n} 則、${s.n_sources} 個來源，最大來源 ${s.top_source} 占 ${fmt(s.top_share)}%；只讀到標題或摘要的占 ${fmt(s.body_fail_pct)}%。分數：+2 強烈偏多、−2 強烈偏空。`;
+}
+
+function drawDavis(rows){
+  $("#davis").innerHTML = `<thead><tr><th>時點</th><th class="r">獲利成長</th><th class="r">本益比</th><th>說明</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.point)}</td><td class="r num">${r.eps_growth>0?"+":""}${fmt(r.eps_growth,0)}%</td><td class="r num">${fmt(r.pe)}</td><td class="small">${esc(r.note)}</td></tr>`).join("") + "</tbody>";
+}
+
+function drawProgress(learn, calSum, calMeta, studyMeta){
+  const L = learn[learn.length-1] || {};
+  const M = calMeta[0] || {}, S = studyMeta[0] || {};
+  const row = (label, pct, text) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${label}</span><span class="small">${text}</span></div><div class="prog"><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></div></div>`;
+  $("#progress").innerHTML =
+    row("新聞學生模型", L.n && L.min_n ? L.n/L.min_n*100 : 0, esc(L.state || "—")) +
+    calSum.map(c => row(`${c.thermo}溫度計校準`, c.progress, `${esc(c.status)} · ${fmt(c.progress)}%`)).join("") +
+    row("歷史資料回補（至 2010 年）", M.bf_pct || 0, `${M.bf_months_have ?? "—"}／${M.bf_months_total ?? "—"} 個月`) +
+    row("對照研究實際紀錄", S.hist_n && S.min_n ? S.hist_n/S.min_n*100 : 0, `${S.hist_n ?? 0}／${S.min_n ?? 30} 筆`);
+}
+
+(async () => {
+  try {
+    const man = await (await fetch("data/manifest.json", {cache:"no-cache"})).json();
+    window.__v = encodeURIComponent(man.updated_at || "");
+    const upd = (man.updated_at || "").replace("T"," ").slice(0,16);
+    $("#stamp").textContent = `資料日 ${man.asof} · 更新於 ${upd}`;
+    const [snaps, summary, taiex, tech, factors, banks, cal, news, topics, cov, davis, learn, calMeta, studyMeta] =
+      await Promise.all(["snapshots","calib_summary","taiex","tech","factors","central_banks","calendar","news","news_topics","news_coverage","davis","learning","calib_meta","study_meta"].map(load));
+    drawThermos(snaps, summary);
+    drawChart(taiex);
+    drawTech(tech[0] || {});
+    drawFactors(factors);
+    drawBanks(banks);
+    drawCal(cal);
+    drawNews(news, topics, cov);
+    drawDavis(davis);
+    drawProgress(learn, summary, calMeta, studyMeta);
+  } catch (e) {
+    console.error(e);
+    $("#err").style.display = "block";
+    $("#stamp").textContent = "";
+  }
+})();
+</script>
+</body>
+</html>
