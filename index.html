@@ -169,7 +169,7 @@ const safeUrl = u => /^https?:\/\//.test(u || "") ? u : "";
 })();
 
 async function load(name){
-  const r = await fetch(`data/${name}.json?v=${window.__v || ""}`, {cache:"no-cache"});
+  const r = await fetch(`${name}.json?v=${window.__v || ""}`, {cache:"no-cache"});
   if (!r.ok) throw new Error(name);
   return (await r.json()).rows;
 }
@@ -300,7 +300,7 @@ function drawProgress(learn, calSum, calMeta, studyMeta){
 
 (async () => {
   try {
-    const man = await (await fetch("data/manifest.json", {cache:"no-cache"})).json();
+    const man = await (await fetch("manifest.json", {cache:"no-cache"})).json();
     window.__v = encodeURIComponent(man.updated_at || "");
     const upd = (man.updated_at || "").replace("T"," ").slice(0,16);
     $("#stamp").textContent = `資料日 ${man.asof} · 更新於 ${upd}`;
