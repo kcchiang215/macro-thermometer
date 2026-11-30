@@ -1,326 +1,262 @@
-<!doctype html>
-<html lang="zh-Hant">
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投資體感溫度計</title>
-<meta name="description" content="台股與全球總經的短、中、長期溫度計，每日三次更新。">
+<meta name="description" content="台股與全球總經的短、中、長期溫度計，每日 06:00、16:00、23:00 更新。僅供研究，不構成投資建議。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1f22; --muted:#6a6f76; --line:#e3e1da;
-  --cold:#2f6fb0; --mild:#8a8f2a; --hot:#c4482b; --accent:#1d1f22;
-  --chip:#efede6; --pos:#b03a2e; --neg:#2d7a4f;   /* 台灣慣例：紅漲綠跌 */
-  --ma20:#d08a1e; --ma60:#6b5bb5;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#141517; --panel:#1c1e21; --ink:#ecebe7; --muted:#9a9fa6; --line:#2c2f33;
-    --cold:#6aa6e3; --mild:#c3c860; --hot:#ec7a5c; --accent:#ecebe7; --chip:#26292d;
-    --pos:#ec7a6c; --neg:#5fbf89; --ma20:#e8a948; --ma60:#a596ee;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#141517; --panel:#1c1e21; --ink:#ecebe7; --muted:#9a9fa6; --line:#2c2f33;
-  --cold:#6aa6e3; --mild:#c3c860; --hot:#ec7a5c; --accent:#ecebe7; --chip:#26292d;
-  --pos:#ec7a6c; --neg:#5fbf89; --ma20:#e8a948; --ma60:#a596ee;
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif}
-.num,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
-header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:24px}
-h1{font-size:28px;margin:0;letter-spacing:.04em}
-.stamp{color:var(--muted);font-size:13px}
-h2{font-size:17px;margin:0 0 12px;letter-spacing:.05em}
-section{margin-bottom:32px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:760px){.grid3,.grid2{grid-template-columns:1fr}}
-.thermo .label{font-size:13px;color:var(--muted)}
-.thermo .score{font-size:44px;font-weight:600;line-height:1.1}
-.thermo .band{display:inline-block;font-size:13px;padding:1px 10px;border-radius:99px;color:#fff;margin-left:8px;vertical-align:middle}
-.bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--cold),var(--mild) 50%,var(--hot));position:relative;margin:12px 0 4px}
-.bar i{position:absolute;top:-4px;width:3px;height:16px;background:var(--ink);border-radius:2px}
-.delta{font-size:13px;color:var(--muted)}
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-.tabs button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--muted);font-size:12px}
-td.r,th.r{text-align:right;white-space:nowrap}
-.sbar{display:inline-block;width:56px;height:6px;background:var(--chip);border-radius:3px;vertical-align:middle;margin-right:6px;position:relative;overflow:hidden}
-.sbar b{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
-.small{font-size:12px;color:var(--muted)}
-.tablewrap{overflow-x:auto}
-.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;font-size:12px;margin-right:4px}
-.news li{padding:8px 0;border-bottom:1px solid var(--line);list-style:none;display:grid;grid-template-columns:44px 1fr;gap:10px}
-.news ul{margin:0;padding:0}
-.tone{font-weight:600;text-align:center;border-radius:4px;font-size:13px;height:24px;line-height:24px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
-.kv dt{color:var(--muted)}
-.kv dd{margin:0}
-svg text{fill:var(--muted);font:11px "IBM Plex Mono",monospace}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
-.legend span::before{content:"";display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle;background:var(--c)}
-.cal li{list-style:none;display:grid;grid-template-columns:90px 56px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
-.cal ul{margin:0;padding:0}
-.imp3{font-weight:700}
-.prog{height:6px;background:var(--chip);border-radius:3px;overflow:hidden}
-.prog b{display:block;height:100%;background:var(--ink)}
-@media (max-width:760px){#factors th:nth-child(5),#factors td:nth-child(5){display:none}}
-footer{color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:12px}
-#err{display:none;color:var(--hot)}
-.themebtn{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>投資體感溫度計</h1>
-    <div class="stamp"><span id="stamp">載入中…</span> <button class="themebtn" id="theme" type="button">深/淺色</button></div>
+<div id="dash-root">
+<div class="mt-wrap">
+  <header id="top">
+    <h1 class="mt-title">投資體感溫度計</h1>
+    <p class="mt-sub">資料日 <span data-draw="asof">—</span> · 最後更新 <span id="mt-updated">—</span> · 每日 06:00、16:00、23:00 更新</p>
+    <p class="mt-err" id="mt-err">部分資料載入失敗，請稍後重新整理。</p>
   </header>
-  <p id="err">資料載入失敗，請稍後重新整理。</p>
 
-  <section>
-    <div class="grid3" id="thermos"></div>
-  </section>
-
-  <section>
-    <h2>台股走勢與技術階段</h2>
-    <div class="grid2">
-      <div class="panel"><div id="chart"></div>
-        <div class="legend"><span style="--c:var(--ink)">加權指數</span><span style="--c:var(--ma20)">20日均線</span><span style="--c:var(--ma60)">60日均線</span></div>
+  <section id="thermometers">
+    <div class="mt-grid3">
+      <div class="mt-card mt-hero" id="card-short">
+        <div class="mt-hero-bg" data-draw="bg-short" aria-hidden="true"></div>
+        <div class="mt-hero-head"><span class="mt-hz">短期</span></div>
+        <div class="mt-thermo">
+          <svg class="mt-thermo-svg" data-draw="tube-short" role="img" aria-label="短期溫度計"></svg>
+          <div>
+            <div class="mt-score" data-draw="score-short">—</div>
+            <span class="mt-pill" data-draw="pill-short">—</span>
+          </div>
+          <div class="mt-spark" data-draw="spark-short" role="img" aria-label="短期溫度近 7 日走勢"></div>
+        </div>
+        <p class="mt-desc">VIX、費半、台股均線與 RSI、外資、新聞</p>
       </div>
-      <div class="panel"><dl class="kv" id="tech"></dl></div>
+      <div class="mt-card mt-hero" id="card-mid">
+        <div class="mt-hero-bg" data-draw="bg-mid" aria-hidden="true"></div>
+        <div class="mt-hero-head"><span class="mt-hz">中期</span></div>
+        <div class="mt-thermo">
+          <svg class="mt-thermo-svg" data-draw="tube-mid" role="img" aria-label="中期溫度計"></svg>
+          <div>
+            <div class="mt-score" data-draw="score-mid">—</div>
+            <span class="mt-pill" data-draw="pill-mid">—</span>
+          </div>
+          <div class="mt-spark" data-draw="spark-mid" role="img" aria-label="中期溫度近 7 日走勢"></div>
+        </div>
+        <p class="mt-desc">央行方向、美債、新台幣、台股季線、獲利預估、政策新聞</p>
+      </div>
+      <div class="mt-card mt-hero" id="card-long">
+        <div class="mt-hero-bg" data-draw="bg-long" aria-hidden="true"></div>
+        <div class="mt-hero-head"><span class="mt-hz">長期</span></div>
+        <div class="mt-thermo">
+          <svg class="mt-thermo-svg" data-draw="tube-long" role="img" aria-label="長期溫度計"></svg>
+          <div>
+            <div class="mt-score" data-draw="score-long">—</div>
+            <span class="mt-pill" data-draw="pill-long">—</span>
+          </div>
+          <div class="mt-spark" data-draw="spark-long" role="img" aria-label="長期溫度近 7 日走勢"></div>
+        </div>
+        <p class="mt-desc">景氣燈號、領先指標、外銷訂單、AI 資本支出、本益比</p>
+      </div>
+    </div>
+    <div class="mt-card mt-summary" id="thermo-summary-card">
+      <div class="mt-tile-k">摘要</div>
+      <div data-draw="thermo-summary">—</div>
+    </div>
+    <div class="mt-card mt-upcoming" id="upcoming-card">
+      <div class="mt-tile-k">近 3 日重要行事（★★ 以上）</div>
+      <ul class="mt-up-list" data-draw="upcoming"></ul>
+    </div>
+    <p class="mt-lead">台股處於 <b data-draw="lead-stage">—</b>，戴維斯位置為 <b data-draw="lead-davis">—</b>。</p>
+    <p class="mt-note">0–100 分，50 為中性；顏色同國發會景氣燈號。僅供研究，不構成投資建議。</p>
+  </section>
+
+  <section id="factors">
+    <h2 class="mt-h2">各因子分數</h2>
+    <p class="mt-note">加權＝分數 × 權重，加總即為溫度。新聞類因子由新聞多空模型計分。</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>期間</th><th>因子</th><th>目前讀數</th><th class="num">分數</th><th class="num">權重</th><th class="num">加權</th><th>計分方式</th><th>來源</th></tr></thead>
+        <tbody data-draw="factor-rows"></tbody>
+      </table>
     </div>
   </section>
 
-  <section>
-    <h2>各因子分數</h2>
-    <div class="panel">
-      <div class="tabs" id="ftabs" role="tablist"></div>
-      <div class="tablewrap"><table id="factors"></table></div>
-    </div>
-  </section>
-
-  <section class="grid2">
-    <div>
-      <h2>央行動向</h2>
-      <div class="panel tablewrap"><table id="banks"></table></div>
-    </div>
-    <div>
-      <h2>近期行事曆</h2>
-      <div class="panel cal"><ul id="cal"></ul></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>新聞面</h2>
-    <div class="grid2">
-      <div class="panel news"><ul id="news"></ul></div>
-      <div>
-        <div class="panel" style="margin-bottom:12px"><table id="topics"></table></div>
-        <div class="panel"><div class="small" id="coverage"></div></div>
+  <section id="stage">
+    <h2 class="mt-h2">股市階段：戴維斯 × 技術面</h2>
+    <p class="mt-note">象限圖中心＝獲利零成長、本益比 15 倍（長期均值）。</p>
+    <div class="mt-grid2">
+      <div class="mt-card" id="davis-card">
+        <div class="mt-tile-k">戴維斯位置</div>
+        <div class="mt-stage" data-draw="davis-state">—</div>
+        <p class="mt-desc" data-draw="davis-explain">—</p>
+        <div class="mt-scatter" data-draw="davis-chart" role="img" aria-label="台股獲利成長率與本益比的戴維斯象限圖"></div>
+      </div>
+      <div class="mt-card" id="tech-card">
+        <div class="mt-tile-k">技術面階段</div>
+        <div class="mt-stage" data-draw="tech-stage">—</div>
+        <div class="mt-tiles">
+          <div class="mt-tile"><div class="mt-tile-k">加權指數</div><div class="mt-tile-v" data-draw="t-close">—</div></div>
+          <div class="mt-tile"><div class="mt-tile-k">距波段高點</div><div class="mt-tile-v" data-draw="t-dd">—</div></div>
+          <div class="mt-tile"><div class="mt-tile-k">距波段低點</div><div class="mt-tile-v" data-draw="t-rb">—</div></div>
+          <div class="mt-tile"><div class="mt-tile-k">RSI(14)</div><div class="mt-tile-v" data-draw="t-rsi">—</div></div>
+          <div class="mt-tile"><div class="mt-tile-k">月線</div><div class="mt-tile-v" data-draw="t-ma20">—</div></div>
+          <div class="mt-tile"><div class="mt-tile-k">季線</div><div class="mt-tile-v" data-draw="t-ma60">—</div></div>
+        </div>
+        <div class="mt-legend"><span><i style="background:var(--color-fg)"></i>收盤</span><span><i data-draw="leg-ma20"></i>月線</span><span><i data-draw="leg-ma60"></i>季線</span></div>
+        <div class="mt-chart" data-draw="price-chart" role="img" aria-label="加權指數近半年收盤與月線、季線"></div>
+        <div class="mt-tile-k" style="margin-top:var(--cds-gap-sm)">RSI(14)：30 以下超賣、70 以上超買</div>
+        <div class="mt-chart-sm" data-draw="rsi-chart" role="img" aria-label="加權指數 RSI 走勢"></div>
       </div>
     </div>
   </section>
 
-  <section class="grid2">
-    <div>
-      <h2>戴維斯雙擊／雙殺</h2>
-      <div class="panel tablewrap"><table id="davis"></table></div>
-    </div>
-    <div>
-      <h2>模型與研究進度</h2>
-      <div class="panel" id="progress"></div>
+  <section id="policy">
+    <h2 class="mt-h2">各國央行</h2>
+    <p class="mt-note">市場預期來自期貨定價或經濟學家調查，會議前會變動。</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>央行</th><th>目前利率</th><th>下次會議</th><th>市場預期</th><th>方向</th></tr></thead>
+        <tbody data-draw="cb-rows"></tbody>
+      </table>
     </div>
   </section>
 
-  <footer>
-    分數由公式與新聞模型產生，每日 06:00、16:00、23:00 更新。資料來源見各列連結。本頁僅供研究與課程展示，不構成投資建議。
-  </footer>
+  <section id="calendar">
+    <h2 class="mt-h2">經濟日曆</h2>
+    <p class="mt-note">星號越多影響越大；「未定」為主管機關尚未公告的日期。</p>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>日期</th><th>地區</th><th>事件</th><th>重要性</th></tr></thead>
+        <tbody data-draw="cal-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="news">
+    <h2 class="mt-h2">新聞多空</h2>
+    <p class="mt-note">詞典模型與 LLM 各自判讀，平均為「綜合」；越新的新聞權重越高，7 天後不計。</p>
+    <div class="mt-coverage" data-draw="news-coverage">—</div>
+    <div class="mt-grid-news">
+      <div class="mt-card" id="news-index-card">
+        <div class="mt-tile-k">新聞情緒指數（50 為中性）</div>
+        <div class="mt-score" data-draw="news-all">—</div>
+      </div>
+      <div class="mt-card" id="news-topic-card">
+        <div class="mt-tile-k">各主題情緒</div>
+        <div class="mt-tablewrap">
+          <table class="mt-table">
+            <thead><tr><th>主題</th><th class="num">情緒分數</th><th class="num">則數</th><th class="num">有效樣本</th></tr></thead>
+            <tbody data-draw="topic-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <details class="mt-fold" id="news-detail">
+    <summary>逐則新聞與模型評分</summary>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>日期</th><th>標題</th><th>主題</th><th class="num">詞典</th><th class="num">學生模型</th><th class="num">LLM</th><th class="num">綜合</th><th class="num">權重</th><th>兩模型</th></tr></thead>
+        <tbody data-draw="news-rows"></tbody>
+      </table>
+    </div>
+    </details>
+  </section>
+
+  <section id="learning">
+    <h2 class="mt-h2">新聞模型學習</h2>
+    <p class="mt-note">LLM 評分持續累積成語料；學生模型驗證勝過詞典模型後才啟用。目前狀態：<b data-draw="l-state">—</b></p>
+    <div class="mt-tiles">
+      <div class="mt-tile"><div class="mt-tile-k">標註語料（則）</div><div class="mt-tile-v" data-draw="l-n">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">啟動門檻</div><div class="mt-tile-v" data-draw="l-min">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">偏空／中性／偏多</div><div class="mt-tile-v" data-draw="l-dist">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">詞典 vs LLM 一致率</div><div class="mt-tile-v" data-draw="l-lexacc">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">學生模型 F1</div><div class="mt-tile-v" data-draw="l-mlf1">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">詞典模型 F1</div><div class="mt-tile-v" data-draw="l-lexf1">—</div></div>
+    </div>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>日期</th><th class="num">語料</th><th class="num">新增</th><th class="num">詞典一致率</th><th class="num">學生 F1</th><th class="num">詞典 F1</th><th>狀態</th></tr></thead>
+        <tbody data-draw="learn-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="study">
+    <h2 class="mt-h2">對照研究：溫度 vs 後續漲跌</h2>
+    <p class="mt-note">每天 16:00 記錄溫度，比對之後的實際漲跌；滿 30 筆才判讀。</p>
+    <div class="mt-tiles">
+      <div class="mt-tile"><div class="mt-tile-k">實際紀錄（交易日）</div><div class="mt-tile-v" data-draw="s-hist">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">判讀門檻</div><div class="mt-tile-v" data-draw="s-min">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">回測代理樣本</div><div class="mt-tile-v" data-draw="s-proxy">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">完整快照（筆）</div><div class="mt-tile-v" data-draw="s-snap">—</div></div>
+    </div>
+    <div class="mt-legend"><span><i style="background:var(--color-fg)"></i>加權指數（左軸）</span><span><i data-draw="sleg-proxy"></i>技術子溫度（右軸）</span><span><i data-draw="sleg-short"></i>短期</span><span><i data-draw="sleg-mid"></i>中期</span><span><i data-draw="sleg-long"></i>長期</span></div>
+    <div class="mt-chart" data-draw="study-chart" role="img" aria-label="加權指數與溫度計歷史走勢"></div>
+    <div class="mt-grid2" style="margin-top:var(--cds-gap-md)">
+      <div id="study-corr-card">
+        <div class="mt-tile-k">相關係數</div>
+        <div class="mt-tablewrap">
+          <table class="mt-table">
+            <thead><tr><th>資料</th><th>溫度計</th><th>後續</th><th class="num">樣本</th><th class="num">相關</th><th class="num">p 值</th><th>判讀</th></tr></thead>
+            <tbody data-draw="corr-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="study-band-card">
+        <div class="mt-tile-k">依溫度分組的後續報酬</div>
+        <div class="mt-tablewrap">
+          <table class="mt-table">
+            <thead><tr><th>資料</th><th>溫度計</th><th>組別</th><th class="num">樣本</th><th class="num">平均漲跌</th><th class="num">上漲比例</th></tr></thead>
+            <tbody data-draw="band-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calibration">
+    <h2 class="mt-h2">預測校準與歷史回補</h2>
+    <p class="mt-note">用歷史資料檢驗溫度計是否真能預測；顯著且勝過現行設計才採用，否則維持原設計。</p>
+    <div class="mt-tiles">
+      <div class="mt-tile"><div class="mt-tile-k">台股回補進度</div><div class="mt-tile-v" data-draw="c-pct">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">已有月份／目標</div><div class="mt-tile-v" data-draw="c-months">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">最早資料</div><div class="mt-tile-v" data-draw="c-first">—</div></div>
+      <div class="mt-tile"><div class="mt-tile-k">待重試月份</div><div class="mt-tile-v" data-draw="c-missing">—</div></div>
+    </div>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>溫度計</th><th>預測期間</th><th class="num">目前分數</th><th class="num">校準後分數</th><th class="num">資料進度</th><th>狀態</th></tr></thead>
+        <tbody data-draw="calsum-rows"></tbody>
+      </table>
+    </div>
+    <div class="mt-tile-k" style="margin-top:var(--cds-gap-md)">各預測期間的樣本外檢驗</div>
+    <div class="mt-tablewrap">
+      <table class="mt-table">
+        <thead><tr><th>溫度計</th><th>預測期間</th><th class="num">樣本點</th><th class="num">需要</th><th class="num">校準版 IC</th><th class="num">p 值</th><th class="num">目前設計 IC</th><th>判讀</th></tr></thead>
+        <tbody data-draw="cal-detail-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="mt-card" id="method">
+    <summary>方法說明與限制</summary>
+    <p class="mt-desc">溫度分級：0–20 冰冷（藍）、20–40 偏冷（黃藍）、40–60 溫和（綠）、60–80 偏熱（黃紅）、80–100 過熱（紅）。每支溫度計是各因子分數的加權平均，換算規則見因子表的「計分方式」欄。</p>
+    <p class="mt-desc">戴維斯位置：比較「現在」與起始觀察點（波段高點）。獲利成長為正且本益比上升為「戴維斯雙擊」；獲利成長但本益比下降為「評價收縮（殺估值）」；獲利轉負且本益比下降為「戴維斯雙殺」；獲利轉負但本益比上升為「谷底預期（本夢比）」。</p>
+    <p class="mt-desc">技術面階段（簡化 Weinstein）：收盤與月線都在季線之上為多頭；都在季線之下為空頭，若同時站上 5 日線、RSI 高於 40 且距低點反彈超過 5%，判為「空頭中的跌深反彈」。</p>
+    <p class="mt-desc">新聞模型：詞典模型用 jieba 斷詞比對金融情緒詞典（含否定詞、程度詞、「連N賣」等片語），輸出 −1～+1；LLM 依固定準則給 −2～+2，換算後平均。權重＝相關度 × 0.5^(天數÷2)，樣本少的主題往 50 收縮。學生模型為 TF-IDF＋邏輯迴歸，依日期切分驗證，macro-F1 須高於詞典模型 0.02 才啟用。</p>
+    <p class="mt-desc">對照研究：只取 16:00 台股收盤場（17:00 前完成）的快照，避免事後資訊混入。短期看 1、2 週，中期看 1、3、6 個月，長期看 6 個月、1 年；Spearman 相關，p 值依報酬重疊程度打折。「回測代理」以台股收盤重算只含技術面的子溫度，僅供參考。每場完整快照存於 snapshots.json。</p>
+    <p class="mt-desc">預測校準：走動式檢驗，每個時間點只用當時已知資料訓練 ridge 迴歸，統計樣本外 rank IC。需 IC 為正、p &lt; 0.10，且高於現行設計 0.03 才採用。台股日收盤每場往前回補 3 個月至 2010 年；美國月資料（VIX、美債、聯準會利率、台幣、利差、那斯達克）來自 FRED。長期因子缺乏可回推歷史，暫無現行設計 IC 可比較。</p>
+    <p class="mt-desc">限制：本益比依 11/20 低點 14 倍按指數等比推算；ECB 升息機率依央行暗示推估；新聞涵蓋面受搜尋結果限制，兩模型分歧時建議人工檢視。本頁僅供研究討論，不構成投資建議。</p>
+  </details>
+  <p class="mt-foot">資料來源：證交所、國發會、各國央行、FRED 與各新聞媒體；各因子的來源見因子表「來源」欄。</p>
 </div>
-
-<script>
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const fmt = (v, d=1) => v == null || Number.isNaN(v) ? "—" : Number(v).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const band = s => s == null ? ["—","var(--muted)"] : s < 40 ? ["偏冷","var(--cold)"] : s < 60 ? ["溫和","var(--mild)"] : ["偏熱","var(--hot)"];
-const scoreColor = s => band(s)[1];
-const safeUrl = u => /^https?:\/\//.test(u || "") ? u : "";
-
-// 主題切換（記住偏好；儲存失敗也能正常顯示）
-(() => {
-  let t = null; try { t = localStorage.getItem("theme"); } catch(e) {}
-  if (t) document.documentElement.dataset.theme = t;
-  $("#theme").onclick = () => {
-    const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch(e) {}
-    if (window.__taiex) drawChart(window.__taiex);
-  };
-})();
-
-async function load(name){
-  const r = await fetch(`${name}.json?v=${window.__v || ""}`, {cache:"no-cache"});
-  if (!r.ok) throw new Error(name);
-  return (await r.json()).rows;
-}
-
-function drawThermos(snaps, summary){
-  const last = snaps[snaps.length-1] || {};
-  const prev = snaps.length > 1 ? snaps[snaps.length-2] : null;
-  const defs = [["short","短期","1–2 週"],["mid","中期","1–6 個月"],["long","長期","半年–1 年"]];
-  $("#thermos").innerHTML = defs.map(([id,name,h]) => {
-    const s = last[`thermo_${id}`];
-    const p = prev ? prev[`thermo_${id}`] : null;
-    const [b,c] = band(s);
-    const cal = summary.find(x => x.thermo_id === id);
-    const d = s != null && p != null ? s - p : null;
-    return `<div class="panel thermo">
-      <div class="label">${name}溫度計 · ${h}</div>
-      <div><span class="score num">${fmt(s)}</span><span class="band" style="background:${c}">${b}</span></div>
-      <div class="bar"><i style="left:calc(${Math.max(0,Math.min(100,s ?? 50))}% - 1px)"></i></div>
-      <div class="delta">${d == null ? "" : `較上一場 <span class="num">${d>=0?"+":""}${fmt(d)}</span> · `}校準：${esc(cal ? cal.status : "—")}</div>
-    </div>`;
-  }).join("");
-}
-
-function drawChart(rows){
-  window.__taiex = rows;
-  const W = 520, H = 240, P = {l:46,r:8,t:10,b:22};
-  const vals = rows.flatMap(r => [r.close, r.ma20, r.ma60]).filter(v => v != null);
-  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi-lo)*0.06;
-  const y0 = lo-pad, y1 = hi+pad;
-  const x = i => P.l + i*(W-P.l-P.r)/(rows.length-1);
-  const y = v => P.t + (y1-v)*(H-P.t-P.b)/(y1-y0);
-  const path = k => { let d="", on=false; rows.forEach((r,i)=>{ if(r[k]==null){on=false;return;} d += (on?"L":"M")+x(i).toFixed(1)+","+y(r[k]).toFixed(1); on=true;}); return d; };
-  const ticks = 4, grid = [];
-  for (let i=0;i<=ticks;i++){ const v = y0+(y1-y0)*i/ticks; grid.push(`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--line")}"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v/100)*100}</text>`); }
-  const months = []; let lastM = "";
-  rows.forEach((r,i)=>{ const m = r.date.slice(0,7); if(m!==lastM){ lastM=m; months.push(`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${+m.slice(5)}月</text>`);} });
-  const L = rows[rows.length-1];
-  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="加權指數走勢">
-    ${grid.join("")}${months.join("")}
-    <path d="${path("ma60")}" fill="none" stroke="${css("--ma60")}" stroke-width="1.5"/>
-    <path d="${path("ma20")}" fill="none" stroke="${css("--ma20")}" stroke-width="1.5"/>
-    <path d="${path("close")}" fill="none" stroke="${css("--ink")}" stroke-width="2"/>
-    <circle cx="${x(rows.length-1)}" cy="${y(L.close)}" r="3.5" fill="${css("--ink")}"/>
-  </svg>`;
-}
-
-function drawTech(t){
-  const items = [
-    ["階段", `<b>${esc(t.stage)}</b>`],
-    ["收盤", `<span class="num">${fmt(t.close,2)}</span>（${esc(t.asof)}）`],
-    ["5／20／60／120 日線", `<span class="num">${[t.ma5,t.ma20,t.ma60,t.ma120].map(v=>fmt(v,0)).join(" / ")}</span>`],
-    ["月線方向", esc(t.ma20_slope)],
-    ["RSI(14)", `<span class="num">${fmt(t.rsi14)}</span>`],
-    ["波段高點", `<span class="num">${fmt(t.peak,0)}</span>（${esc(t.peak_date)}）`],
-    ["波段低點", `<span class="num">${fmt(t.trough,0)}</span>（${esc(t.trough_date)}）`],
-    ["距高點／自低點", `<span class="num">${fmt(t.drawdown_pct)}% / +${fmt(t.rebound_pct)}%</span>`],
-    ["估計本益比", `<span class="num">${fmt(t.pe_now)}</span> 倍`],
-  ];
-  $("#tech").innerHTML = items.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("");
-}
-
-function drawFactors(rows){
-  const hs = ["短期","中期","長期"];
-  let cur = "短期";
-  try { cur = localStorage.getItem("ftab") || cur; } catch(e) {}
-  const render = () => {
-    $("#ftabs").innerHTML = hs.map(h=>`<button role="tab" aria-selected="${h===cur}" data-h="${h}">${h}</button>`).join("");
-    $("#ftabs").querySelectorAll("button").forEach(b => b.onclick = () => { cur = b.dataset.h; try{localStorage.setItem("ftab",cur);}catch(e){} render(); });
-    const list = rows.filter(r => r.horizon === cur);
-    $("#factors").innerHTML = `<thead><tr><th>因子</th><th>讀數</th><th class="r">分數</th><th class="r">權重</th><th>規則</th></tr></thead><tbody>` +
-      list.map(r => {
-        const u = safeUrl(r.url);
-        return `<tr><td>${esc(r.factor)}<div class="small">${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</div></td>
-        <td>${esc(r.value_text)}</td>
-        <td class="r num"><span class="sbar"><b style="width:${r.score ?? 0}%;background:${scoreColor(r.score)}"></b></span>${fmt(r.score)}</td>
-        <td class="r num">${Math.round(r.weight*100)}%</td>
-        <td class="small">${esc(r.rule)}</td></tr>`;
-      }).join("") + "</tbody>";
-  };
-  render();
-}
-
-function drawBanks(rows){
-  $("#banks").innerHTML = `<thead><tr><th>央行</th><th>利率</th><th>下次會議</th><th>市場預期</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${safeUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.bank)}</a>`:esc(r.bank)}<div class="small">${esc(r.stance)}</div></td>
-      <td class="num">${esc(r.rate)}</td><td>${esc(r.next_text || r.next)}</td><td>${esc(r.expect)}</td></tr>`).join("") + "</tbody>";
-}
-
-function drawCal(rows){
-  const today = new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
-  const up = rows.filter(r => r.date >= today).slice(0, 14);
-  $("#cal").innerHTML = up.map(r => `<li class="${r.importance>=3?"imp3":""}">
-    <span class="num">${r.confirmed ? esc(r.date.slice(5).replace("-","/")) : "未定"}</span>
-    <span class="chip">${esc(r.region)}</span>
-    <span>${safeUrl(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.event)}</a>`:esc(r.event)}</span></li>`).join("") || "<li>近期無排定事件</li>";
-}
-
-function drawNews(rows, topics, cov){
-  const list = [...rows].sort((a,b)=> b.date.localeCompare(a.date)).slice(0, 14);
-  $("#news").innerHTML = list.map(r => {
-    const t = r.llm ?? 0, c = t>0 ? "var(--pos)" : t<0 ? "var(--neg)" : "var(--muted)";
-    const u = safeUrl(r.url);
-    return `<li><div class="tone num" style="color:${c};background:var(--chip)">${t>0?"+":""}${t}</div>
-      <div>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(r.headline)}</a>`:esc(r.headline)}
-      <div class="small">${esc(r.date)} · ${esc(r.source)} · ${esc(r.topics)}</div></div></li>`;
-  }).join("");
-  $("#topics").innerHTML = `<thead><tr><th>主題</th><th class="r">情緒分數</th><th class="r">則數</th></tr></thead><tbody>` +
-    topics.map(r => `<tr><td>${esc(r.topic)}</td><td class="r num"><span class="sbar"><b style="width:${r.score}%;background:${scoreColor(r.score)}"></b></span>${fmt(r.score)}</td><td class="r num">${r.count}</td></tr>`).join("") + "</tbody>";
-  const s = cov.find(r => r.kind === "summary");
-  if (s) $("#coverage").textContent = `近 7 日 ${s.window_n} 則、${s.n_sources} 個來源，最大來源 ${s.top_source} 占 ${fmt(s.top_share)}%；只讀到標題或摘要的占 ${fmt(s.body_fail_pct)}%。分數：+2 強烈偏多、−2 強烈偏空。`;
-}
-
-function drawDavis(rows){
-  $("#davis").innerHTML = `<thead><tr><th>時點</th><th class="r">獲利成長</th><th class="r">本益比</th><th>說明</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${esc(r.point)}</td><td class="r num">${r.eps_growth>0?"+":""}${fmt(r.eps_growth,0)}%</td><td class="r num">${fmt(r.pe)}</td><td class="small">${esc(r.note)}</td></tr>`).join("") + "</tbody>";
-}
-
-function drawProgress(learn, calSum, calMeta, studyMeta){
-  const L = learn[learn.length-1] || {};
-  const M = calMeta[0] || {}, S = studyMeta[0] || {};
-  const row = (label, pct, text) => `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${label}</span><span class="small">${text}</span></div><div class="prog"><b style="width:${Math.max(0,Math.min(100,pct))}%"></b></div></div>`;
-  $("#progress").innerHTML =
-    row("新聞學生模型", L.n && L.min_n ? L.n/L.min_n*100 : 0, esc(L.state || "—")) +
-    calSum.map(c => row(`${c.thermo}溫度計校準`, c.progress, `${esc(c.status)} · ${fmt(c.progress)}%`)).join("") +
-    row("歷史資料回補（至 2010 年）", M.bf_pct || 0, `${M.bf_months_have ?? "—"}／${M.bf_months_total ?? "—"} 個月`) +
-    row("對照研究實際紀錄", S.hist_n && S.min_n ? S.hist_n/S.min_n*100 : 0, `${S.hist_n ?? 0}／${S.min_n ?? 30} 筆`);
-}
-
-(async () => {
-  try {
-    const man = await (await fetch("manifest.json", {cache:"no-cache"})).json();
-    window.__v = encodeURIComponent(man.updated_at || "");
-    const upd = (man.updated_at || "").replace("T"," ").slice(0,16);
-    $("#stamp").textContent = `資料日 ${man.asof} · 更新於 ${upd}`;
-    const [snaps, summary, taiex, tech, factors, banks, cal, news, topics, cov, davis, learn, calMeta, studyMeta] =
-      await Promise.all(["snapshots","calib_summary","taiex","tech","factors","central_banks","calendar","news","news_topics","news_coverage","davis","learning","calib_meta","study_meta"].map(load));
-    drawThermos(snaps, summary);
-    drawChart(taiex);
-    drawTech(tech[0] || {});
-    drawFactors(factors);
-    drawBanks(banks);
-    drawCal(cal);
-    drawNews(news, topics, cov);
-    drawDavis(davis);
-    drawProgress(learn, summary, calMeta, studyMeta);
-  } catch (e) {
-    console.error(e);
-    $("#err").style.display = "block";
-    $("#stamp").textContent = "";
-  }
-})();
-</script>
+</div>
+<script src="vendor/d3.min.js"></script>
+<script src="dash-shim.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

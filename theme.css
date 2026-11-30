@@ -1,0 +1,40 @@
+/* 網站版主題：補上原本儀表板框架提供的顏色、字型與間距變數 */
+:root{
+  --font-anthropic-sans:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-anthropic-serif:"Noto Serif TC","Songti TC",Georgia,serif;
+  --color-bg:#faf9f5;
+  --color-panel:#ffffff;
+  --color-fg:#1f1e1d;
+  --color-fg-muted:#6b6a66;
+  --color-border-line:#e6e3da;
+  --color-warn:#c98a12;
+  --color-ok:#2f8a4c;
+  --color-bad:#c2453b;
+  --cds-text-secondary:#6b6a66;
+  --cds-chart-grid:#ece9e1;
+  --cds-chart-axis:#cfcbc0;
+  --cds-chart-reference:#a9a59a;
+  --cds-chart-muted:#b4b0a6;
+  --cds-surface-popover:#ffffff;
+  --cds-border:#e0ddd3;
+  --cds-shadow-popover:0 4px 14px rgba(0,0,0,.10);
+  --cds-radius:10px;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:16px; --cds-gap-lg:24px; --cds-gap-xl:36px;
+  --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:20px;
+  --cds-font-size-caption:12.5px; --cds-font-size-body:14px; --cds-font-size-heading:18px; --cds-font-size-title:30px;
+  --cds-font-weight-medium:500;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --color-bg:#1f1e1d; --color-panel:#262624; --color-fg:#ecebe7; --color-fg-muted:#a5a39c;
+    --color-border-line:#3a3936; --color-warn:#e0a83a; --color-ok:#5fbf7f; --color-bad:#ec7a6c;
+    --cds-text-secondary:#a5a39c; --cds-chart-grid:#33322f; --cds-chart-axis:#4a4945;
+    --cds-chart-reference:#7a7872; --cds-chart-muted:#77756f; --cds-surface-popover:#2d2c2a;
+    --cds-border:#454440; --cds-shadow-popover:0 4px 14px rgba(0,0,0,.4);
+  }
+}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+body{font:14px/1.6 var(--font-anthropic-sans)}
+#dash-root{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+.mt-err{display:none;color:var(--color-bad);margin:0}
+details.mt-card>summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
